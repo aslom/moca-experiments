@@ -35,7 +35,8 @@ rm -rf "$PROBES"
 # and its rungs run at mem512 (rung.sh: the mem512 template and the driver's scan flags), so the
 # per-class medians include the once-per-call data.bin scan.
 python3 "$E15_SRC/analysis/make_probe.py" "$E15_CORPORA/$E15_P_CORPUS/corpus.jsonl" "$E15_P_LIBRARY" "$PROBES" \
-  --per-class "${E15_PROBE_CALLS:-20}" --seed "${E15_PROBE_SEED:-1}" --cap-ms "${E15_P_PROBE_CAP_MS:-30000}" >&2 ||
+  --per-class "${E15_PROBE_CALLS:-20}" --seed "${E15_PROBE_SEED:-1}" --cap-ms "${E15_P_PROBE_CAP_MS:-30000}" \
+  ${E15_P_PROBE_CLASSES:+--classes "$E15_P_PROBE_CLASSES"} >&2 ||
   die "make_probe.py failed"
 PER=${E15_PROBE_CALLS:-20}
 python3 - "$PROBES" <<'PY' >&2

@@ -1,0 +1,182 @@
+{
+  "status": "SEALED",
+  "sealed": true,
+  "spec": "experiments/e17-lease/SPEC.md v0.10",
+  "section": "14.4",
+  "recordedAt": "2026-11-30",
+  "codeCommit": "1be5410 (e17d/build; driver 02b4ad38)",
+  "note": "Drafted from the bring-up and calibration of 2026-11-25 to 2026-11-30 on the SBX0 metal host (deviation E17D-D1). Nothing here is sealed: no measured rung runs until the user approves this file, and after the seal every change is a deviation (E17D-D<n>), never an edit.",
+  "calibration": {
+    "host": "SBX0 metal host (SYS-7049GP-TRT, 72 cores, 754.5 GiB, Firecracker v1.17.0), /srv/e15 a 300 GiB XFS reflink=1 image loop-mounted on the host's ext4 root; rig shared with the live SBX0 worker during bring-up and calibration (stopped for the measured rungs, user's decision 2026-11-25)",
+    "moca_commit": "a9a11a228b6f5ba0200ca3ecdf66feb771adba47",
+    "moca_experiments_commit": "1be5410",
+    "snapshots": {
+      "e17d-a9a11a22-1024": "sha256:87200f56eeaaf41ea7d01732775675a126ff86823bf20273631180d36482358d",
+      "features": [
+        "lease-v1",
+        "lease-processes-v1",
+        "balloon-fpr-v1"
+      ],
+      "guest_ram_mb": 1024
+    },
+    "driver_bin_sha256": "02b4ad388d8bb3d247cb4146c120a0d2fe034283deb14e0a874b7f2e0b502f35",
+    "corpus_sha256_pycache_l2": "9f03cdd6638486f40ee4149fa08c49b693fc402bd06a565664c8d1634d081ad0",
+    "worker_banners": {
+      "ship-300": "lease_cache_drop=30s",
+      "ship-300-l2": "lease_cache_drop=30s"
+    },
+    "gates": "TestGateLease at the pin: 15 of 16 in the full run; TestGateLeaseIdleCacheDrop/off fails on a writeback race in its control and passes isolated (moca#1048)",
+    "probe_medians_ms_n1": {
+      "sbx": {
+        "py_requery": 8069.2,
+        "py_refit": 24828.5,
+        "py_short": 62.0,
+        "build": 63.6,
+        "host_infra": 159.4,
+        "opaque": 63.5
+      },
+      "ship-300": {
+        "py_requery": 6934.0,
+        "py_refit": 23750.0,
+        "py_short": 11.3,
+        "build": 10.9,
+        "host_infra": 110.6,
+        "opaque": 10.7
+      },
+      "ship-300-l2": {
+        "py_requery": 367.2,
+        "py_refit": 17071.1,
+        "py_short": 11.1,
+        "build": 11.0,
+        "host_infra": 111.1,
+        "opaque": 10.9
+      }
+    },
+    "n1_warm_counts": {
+      "_": "in-window ok calls that were not restarts, pooled over the calibration's evaluable seeds",
+      "sbx": {
+        "py_requery": 21,
+        "py_refit": 10,
+        "py_short": 15
+      },
+      "ship-300": {
+        "py_requery": 21,
+        "py_refit": 10,
+        "py_short": 15
+      },
+      "ship-300-l2": {
+        "py_requery": 15,
+        "py_refit": 7,
+        "py_short": 14
+      }
+    },
+    "memcheck_n128": {
+      "_": "ship-300-l2, pycache-l2, one rung (E15_TAG=memcheck), the fixed restart classification",
+      "requeries": 1382,
+      "ok": 1382,
+      "restarts": 313,
+      "restarts_by_kind": {
+        "lease_cold": 313,
+        "server_lost": 0
+      },
+      "oom_kills": 0,
+      "refusals": 0,
+      "lease_vms_max": 451,
+      "committed_peak_gib": 138.3,
+      "budget_gib": 746.5,
+      "lease_footprint_mib_p50_p90_max": [
+        757,
+        800,
+        978
+      ],
+      "judged_ends": 332,
+      "judged_ends_pass": true
+    }
+  },
+  "predictions": [
+    {
+      "id": 1,
+      "claim": "L2a HOLDS at both N: ship-300-l2's warm py_requery gain is in [0.90, 1.00] against sbx and in [0.85, 1.00] against ship-300 (both above the bars).",
+      "metric": "verdict criteria L2a (latency_report gains, warm sets)",
+      "falsifiedBy": "either gain below its bar, or a warm set below its minimum at both rungs for that arm",
+      "note": "Calibration N=1: 1 - 367/8069 = 0.954 against sbx, 1 - 367/6934 = 0.947 against ship-300. The spike: 96% and 95%."
+    },
+    {
+      "id": 2,
+      "claim": "L2b HOLDS: ship-300-l2's warm py_refit gain against sbx is in [0.20, 0.45].",
+      "metric": "verdict criterion L2b",
+      "falsifiedBy": "gain below 0.20 or above 0.45",
+      "note": "Calibration N=1: 1 - 17071/24829 = 0.312. The spike: 36%."
+    },
+    {
+      "id": 3,
+      "claim": "L2c HOLDS: at N=128, zero OOM kills of l2srv and a server-lost rate in [0.00, 0.01].",
+      "metric": "level2.py server_lost_rate and oom_kills on the N128 split rung",
+      "falsifiedBy": "any OOM kill of l2srv, or a server-lost rate above 0.01",
+      "note": "Calibration's memcheck: 313 restarts, all lease-cold (the driver's mislabels of 2026-11-25 were reclassified from the empty process tables, E17D-D3); 0 OOM kills. A split rung at N=128 re-measures after the seal."
+    },
+    {
+      "id": 4,
+      "claim": "L2d HOLDS at every rung: every judged end has exactly one notice naming l2srv, and no lease end sync line.",
+      "metric": "level2.py judged_ends",
+      "falsifiedBy": "a judged end with zero or two notices, or a lease end sync line for its key",
+      "note": "Calibration's memcheck: 332 judged ends, all pass. N=1 has few ends; the N=128 rung is where the criterion bites."
+    },
+    {
+      "id": 5,
+      "claim": "The level-2 charge binds nothing at N=128 on this host: committed stays below 25% of the budget and the p90 lease footprint stays in [600, 1000] MiB.",
+      "metric": "reported: samples.jsonl committedBytes and vm_fp on the N128 rung",
+      "falsifiedBy": "committed peak above 25% of the budget, or p90 footprint outside [600, 1000] MiB",
+      "note": "Calibration: 138.3 of 746.5 GiB (18.5%), p90 800 MiB. Reported, not gated: it sizes the host, not the design."
+    }
+  ],
+  "open_for_the_seal": [
+    "The corpus question was decided at the seal (2026-11-30): sealed on pycache-l2 9f03cdd6 with the placeholder l2 durations; duty 0.0749 against 0.095 is deviation E17D-D4, and every arm runs on the same corpus, so the gains are unaffected.",
+    "L2a/L2b's warm minimums are set from the calibration: N=1 gave 15 and 7 warm calls at ship-300-l2 over 4 evaluable seeds. The thresholds above ask for 10 and 5, which the calibration meets; N=1 is therefore gated, not reported.",
+    "The measured rungs stop SBX0's worker (user's decision 2026-11-25) for their windows; the squeeze-l2 stages are last and may be cut (SPEC 14.6)."
+  ],
+  "deviations": [
+    "E17D-D1: the rig ran on the SBX0 metal host, not the AWS m7i.metal-24xl (SPEC 14.7).",
+    "E17D-D2: the class probe now probes the point's own classes (py_requery, py_refit, py_short), not every library class; without the point's list a probe asked for calls the corpus never has.",
+    "E17D-D3: the restart kind follows the session's current lease (and the recorded process table), so a session's first client call is cold, not lost; the 2026-11-25 calibration's server-lost readings were reclassified from their empty process tables.",
+    "E17D-D4: pycache-l2 keeps the generator's placeholder l2 durations (py_requery 6500 ms, py_refit 17400 ms; duty 0.0749 against 0.095). The user chose this at the seal: regenerating with the measured medians (8069 ms, 24829 ms) would stale every N=1 baseline for about 8 h of rig time, and every arm runs on the same corpus, so L2a and L2b's ratios are unaffected."
+  ],
+  "criteria": {
+    "L2a": {
+      "class": "py_requery",
+      "gain_vs_sbx_min": 0.8,
+      "gain_vs_l1_min": 0.7
+    },
+    "L2b": {
+      "class": "py_refit",
+      "gain_vs_sbx_min": 0.2
+    },
+    "L2c": {
+      "server_lost_rate_max": 0.01,
+      "oom_kills_max": 0
+    }
+  },
+  "min_warm": 5,
+  "min_seeds": 4,
+  "n_load": 128,
+  "n1_gated": true,
+  "criteria_note": {
+    "_": "SPEC 14.4 as applied by analysis/verdict_e17d.py; the numbers above are what it reads",
+    "L2a": "PASS iff at pycache-l2, N=1 (>= 4 evaluable seeds pooled) and N=128: warm py_requery gain against sbx's all-call median >= 0.80 AND warm-against-warm gain against ship-300 >= 0.70; each arm's warm set >= 10 calls at N=1 and >= 100 at N=128, else that rung is null (reported, not gated)",
+    "L2b": "PASS iff at the same rungs: warm py_refit gain against sbx >= 0.20, with the same warm minimums (>= 5 at N=1, >= 50 at N=128)",
+    "L2c": "PASS iff at pycache-l2 N=128 (the memcheck rung): zero OOM kills of l2srv AND server-lost restarts <= 1% of the in-window py_requery calls that found their live lease",
+    "L2d": "PASS iff at every rung: each judged end (an end of a lease with a running tracked process, minus sandbox_deleted and teardown_failed, minus the driver's end-of-run cut ends) has exactly one notice naming l2srv and no 'vmpool: lease end sync' line",
+    "min_warm": "5 warm calls per warm set: the calibration's N=1 sets are 15 (py_requery) and 7 (py_refit) at ship-300-l2 over 4 evaluable seeds, 21 and 10 at the other arms; N=128 will be far above. verdict_e17d.py reads one minimum for every warm set, so this is its floor.",
+    "min_seeds": "4 evaluable N=1 seeds per arm (the chain's cal/seal-seeds rule)",
+    "n_load": "128: the memory check found level 2 fits (peak 138.3 of 746.5 GiB)",
+    "missing": "a criterion with a missing input is null, not a pass; top-level pass null if any is null"
+  },
+  "sealedAt": "2026-11-30",
+  "sealNote": "Sealed with the user on 2026-11-30, as drafted. The user also accepted the corpus decision: the measured rungs run on pycache-l2 9f03cdd6 with the generator's placeholder l2 durations (E17D-D4), not regenerated with the calibration's measured ones. The seal also records corpus.placeholder_l2_durations_accepted, which chain-e17d.sh's corpus gate reads (PR #41 review: a placeholder corpus cannot pass silently).",
+  "corpus": {
+    "sha256": "9f03cdd6638486f40ee4149fa08c49b693fc402bd06a565664c8d1634d081ad0",
+    "placeholder_l2_durations_accepted": true,
+    "accepted_by": "seal 2026-11-30 (user; deviation E17D-D4)",
+    "note": "chain-e17d.sh's corpus gate refuses a placeholder pycache-l2 corpus unless this is true; the corpus's durations are each call's send offset (PR #41 review)."
+  }
+}

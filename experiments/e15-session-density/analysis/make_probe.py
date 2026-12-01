@@ -74,11 +74,17 @@ def main(argv=None):
     ap.add_argument("--per-class", type=int, default=20)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--cap-ms", type=int, default=CAP_MS)
+    ap.add_argument("--classes", default="", help="the classes to probe, space-separated (default: every library class)")
     a = ap.parse_args(argv)
     with open(a.library) as f:
         lib = json.load(f)
     seen = class_pairs(a.corpus)
-    classes = sorted(set(lib["classes"]) | set(STANDIN))
+    # The classes to probe: the library's, plus the stand-ins, unless the point names them (--classes;
+    # E17D-D2: pycache-l2 runs three classes, and the rest of the library is not the point's).
+    if a.classes:
+        classes = sorted({c for c in a.classes.split() if c} | set(STANDIN))
+    else:
+        classes = sorted(set(lib["classes"]) | set(STANDIN))
     for cls in classes:
         rng = random.Random("%d/%s" % (a.seed, cls))
         s = probe_session(cls, seen.get(cls) or library_pairs(lib, cls), a.per_class, rng, a.cap_ms)
